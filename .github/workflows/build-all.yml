@@ -1,4 +1,4 @@
-name: Compilar 4 Plataformas
+name: Compilar 4 Plataformas (Celular, Auto, TV, Windows)
 on:
   push:
     branches: [ "dev", "main" ]
@@ -6,7 +6,8 @@ on:
 permissions:
   contents: write
 jobs:
-  build-android:
+  build-android-tv-auto:
+    name: APK (Celular + Auto + TV)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,13 +18,18 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - run: chmod +x gradlew && ./gradlew androidApp:assembleDebug --no-daemon
+      - name: Preparar APK
+        run: cp androidApp/build/outputs/apk/debug/*.apk SimpMusic-Celular-Auto-TV.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
-          files: androidApp/build/outputs/apk/debug/*.apk
+          name: SimpMusic 4 Plataformas (Celular, Auto, TV, PC)
+          files: SimpMusic-Celular-Auto-TV.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  build-windows:
+
+  build-windows-pc:
+    name: Windows (PC)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,11 +39,13 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - run: ./gradlew :desktopApp:packageDistributionForCurrentOS --no-daemon
-      - run: Compress-Archive -Path "desktopApp/build/compose/binaries/main/app/*" -DestinationPath "SimpMusic-Windows.zip"
+      - run: ./gradlew :composeApp:createDistributable --no-daemon
+      - name: Comprimir Windows PC
+        run: Compress-Archive -Path "composeApp/build/compose/binaries/main/app/*" -DestinationPath "SimpMusic-Windows-PC.zip"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
-          files: SimpMusic-Windows.zip
+          name: SimpMusic 4 Plataformas (Celular, Auto, TV, PC)
+          files: SimpMusic-Windows-PC.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
