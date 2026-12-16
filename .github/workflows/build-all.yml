@@ -16,11 +16,11 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - run: chmod +x gradlew && ./gradlew assembleFullRelease --no-daemon
+      - run: chmod +x gradlew && ./gradlew assembleFullDebug --no-daemon
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
-          files: androidApp/build/outputs/apk/full/release/*.apk
+          files: androidApp/build/outputs/apk/full/debug/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   build-windows:
