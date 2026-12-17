@@ -17,7 +17,7 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
     <uses-permission android:name="androidx.car.app.MEDIA_TEMPLATES" />
-    <!-- Login sync: scanning the QR shown by Spotify Premium Desktop. -->
+    <!-- Login sync: scanning the QR shown by SimpMusic Desktop. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Login sync reaches the computer by its LAN address. Only enforced for apps targeting
          Android 17 (API 37) and up, where it is a runtime permission; LoginSync.android.kt asks
@@ -66,10 +66,8 @@
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
-    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <uses-feature android:name="android.software.leanback" android:required="false" />
     <application
-        android:name=".Spotify PremiumApplication"
+        android:name=".SimpMusicApplication"
         android:allowBackup="true"
         android:appCategory="audio"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -163,7 +161,7 @@
                 <data android:scheme="vnd.youtube.launch" />
             </intent-filter>
 
-            <!-- Spotify Premium deep link filter (https) -->
+            <!-- SimpMusic deep link filter (https) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -175,7 +173,7 @@
                 <data android:pathPrefix="/app/" />
             </intent-filter>
 
-            <!-- Spotify Premium deep link filter (custom scheme) -->
+            <!-- SimpMusic deep link filter (custom scheme) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -223,7 +221,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
@@ -239,8 +236,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
@@ -256,8 +251,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
@@ -273,8 +266,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
@@ -290,8 +281,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
@@ -371,7 +360,7 @@
             android:value="8" />
 
         <service
-            android:name="com.maxrave.media3.carapp.Spotify PremiumCarAppService"
+            android:name="com.maxrave.media3.carapp.SimpMusicCarAppService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
@@ -391,7 +380,7 @@
             android:name=".service.RecognitionTileService"
             android:exported="true"
             android:icon="@drawable/rounded_graphic_eq_24"
-            android:label="Spotify Premium"
+            android:label="@string/qs_tile_recognize_song"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -400,7 +389,7 @@
 
 
         <receiver android:name=".ui.widget.TurntableWidgetReceiver"
-            android:label="Spotify Premium"
+            android:label="@string/widget_turntable_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -411,7 +400,7 @@
         </receiver>
 
         <receiver android:name=".ui.widget.PlaylistsWidgetReceiver"
-            android:label="Spotify Premium"
+            android:label="@string/widget_playlists_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -422,7 +411,7 @@
         </receiver>
 
         <receiver android:name=".ui.widget.ListeningInsightsWidgetReceiver"
-            android:label="Spotify Premium"
+            android:label="@string/widget_insights_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
