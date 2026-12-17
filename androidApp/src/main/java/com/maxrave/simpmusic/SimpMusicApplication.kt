@@ -49,7 +49,7 @@ import java.io.File
 import java.lang.reflect.Field
 import com.maxrave.simpmusic.utils.SmallerArtworkInterceptor
 
-class SimpMusicApplication :
+class Spotify PremiumApplication :
     Application(),
     KoinComponent,
     SingletonImageLoader.Factory {
@@ -68,7 +68,7 @@ class SimpMusicApplication :
         configDiscord(BuildKonfig.discordClientId)
         startKoin {
             androidLogger(level = Level.DEBUG)
-            androidContext(this@SimpMusicApplication)
+            androidContext(this@Spotify PremiumApplication)
             loadAllModules(
                 AppIdentity(
                     applicationId = BuildConfig.APPLICATION_ID,
