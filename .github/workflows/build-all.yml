@@ -18,8 +18,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - run: chmod +x gradlew && ./gradlew androidApp:assembleDebug --no-daemon
-      - name: Preparar APK
-        run: cp androidApp/build/outputs/apk/debug/*.apk SimpMusic-Celular-Auto-TV.apk
+      - name: Preparar APK Universal
+        run: |
+          APK_FILE=$(find androidApp/build/outputs/apk/debug -name "*universal*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then APK_FILE=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1); fi
+          cp "$APK_FILE" SimpMusic-Celular-Auto-TV.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
@@ -30,7 +33,7 @@ jobs:
 
   build-windows-pc:
     name: Windows (PC)
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,9 +42,17 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - run: ./gradlew :composeApp:createDistributable --no-daemon
-      - name: Comprimir Windows PC
-        run: Compress-Archive -Path "composeApp/build/compose/binaries/main/app/*" -DestinationPath "SimpMusic-Windows-PC.zip"
+      - name: Compilar base de escritorio
+        run: chmod +x gradlew && ./gradlew :desktopApp:createDistributable --no-daemon || ./gradlew :desktopApp:jvmJar --no-daemon
+      - name: Empaquetar Windows sin firma (Conveyor)
+        uses: hydraulic-software/conveyor/actions/build@v22.0
+        with:
+          command: -Kapp.machines=[windows.amd64] -Kapp.signing-key="" make windows-zip
+          agree_to_license: 1
+      - name: Renombrar paquete de Windows
+        run: |
+          WIN_ZIP=$(find output -name "*.zip" | head -n 1)
+          cp "$WIN_ZIP" SimpMusic-Windows-PC.zip
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
