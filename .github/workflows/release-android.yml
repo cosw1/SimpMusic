@@ -1,4 +1,4 @@
-name: Guardar APK Spotify Premium
+name: APK Spotify Premium
 on:
   push:
     branches: [ "dev" ]
@@ -11,29 +11,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-
-      - name: Convertir icon3.svg y aplicar icono
+      - name: Instalar herramientas y aplicar logo
         run: |
           sudo apt-get update && sudo apt-get install -y librsvg2-bin imagemagick
-          rsvg-convert -w 512 -h 512 androidApp/src/main/res/raw/custom_logo.svg -o logo_512.png
-          find androidApp/src/main/res -type f \( -iname "*ic_launcher*.png" -o -iname "*ic_launcher*.webp" -o -iname "*logo*.png" \) | while read f; do
-            SIZE=$(identify -format "%wx%h" "$f" 2>/dev/null || echo "512x512")
-            convert logo_512.png -resize "$SIZE"! "$f"
-          done
+          rsvg-convert -w 512 -h 512 androidApp/src/main/res/raw/custom_logo.svg -o logo.png
+          find androidApp/src/main/res -type f \( -iname "*ic_launcher*.png" -o -iname "*ic_launcher*.webp" \) -exec convert logo.png -resize 192x192 {} \;
           rm -f androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
-
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-
       - run: chmod +x gradlew && ./gradlew androidApp:assembleDebug --no-daemon
-
       - run: |
-          APK_FILE=$(find androidApp/build/outputs/apk/debug -name "*universal*.apk" | head -n 1)
-          if [ -z "$APK_FILE" ]; then APK_FILE=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1); fi
-          cp "$APK_FILE" Spotify-Premium-4Plataformas.apk
-
+          APK=$(find androidApp/build/outputs/apk/debug -name "*universal*.apk" | head -n 1)
+          [ -z "$APK" ] && APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          cp "$APK" Spotify-Premium-4Plataformas.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
