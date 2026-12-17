@@ -1,0 +1,28 @@
+name: Guardar APK Spotify Premium
+on:
+  push:
+    branches: [ "dev" ]
+permissions:
+  contents: write
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - run: chmod +x gradlew && ./gradlew androidApp:assembleDebug --no-daemon
+      - run: |
+          APK_FILE=$(find androidApp/build/outputs/apk/debug -name "*universal*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then APK_FILE=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1); fi
+          cp "$APK_FILE" Spotify-Premium-4Plataformas.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v-4plataformas
+          files: Spotify-Premium-4Plataformas.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
