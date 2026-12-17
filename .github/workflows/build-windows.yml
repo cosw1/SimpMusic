@@ -1,0 +1,30 @@
+name: Guardar Windows PC en Releases
+on:
+  push:
+    paths: [ ".github/workflows/build-windows.yml" ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - run: ./gradlew :desktopApp:packageUberJarForCurrentOS --no-daemon
+      - name: Empaquetar Windows ZIP
+        run: |
+          mkdir -p win_out
+          cp desktopApp/build/compose/jars/*.jar win_out/SimpMusic-Windows.jar
+          Compress-Archive -Path "win_out/*" -DestinationPath "SimpMusic-Windows-PC.zip"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v-4plataformas
+          files: SimpMusic-Windows-PC.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
