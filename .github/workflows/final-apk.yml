@@ -20,15 +20,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - run: chmod +x gradlew && ./gradlew androidApp:assembleRelease --no-daemon
-      - name: Firmar APK con mi llave
-        uses: r0adkll/sign-android-release@v1
-        with:
-          releaseDirectory: androidApp/build/outputs/apk/release
-          signingKeyBase64: ${{ secrets.SIGNING_KEY_BASE64 }}
-          alias: ${{ secrets.SIGNING_KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          keyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-      - run: cp $(find androidApp/build/outputs/apk/release -name "*universal*signed*.apk" -o -name "*signed*.apk" | head -n 1) Spotify-Premium-Firmado.apk
+      - name: Firmar APK con apksigner moderno
+        run: |
+          echo "${{ secrets.SIGNING_KEY_BASE64 }}" | base64 -d > release.jks
+          APK=$(find androidApp/build/outputs/apk/release -name "*universal*.apk" | head -n 1)
+          [ -z "$APK" ] && APK=$(find androidApp/build/outputs/apk/release -name "*.apk" | head -n 1)
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$APK" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks release.jks --ks-key-alias "${{ secrets.SIGNING_KEY_ALIAS }}" --ks-pass pass:"${{ secrets.SIGNING_STORE_PASSWORD }}" --key-pass pass:"${{ secrets.SIGNING_KEY_PASSWORD }}" --out Spotify-Premium-Firmado.apk aligned.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v-4plataformas
